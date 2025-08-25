@@ -1,10 +1,5 @@
 ﻿using Courses_Management_System.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Courses_Management_System.Services
 {
@@ -15,14 +10,14 @@ namespace Courses_Management_System.Services
         {
             _context = context;
         }
-       public  void AddStudentWithMenu()
+        public void AddStudentWithMenu()
         {
 
             Console.WriteLine("Enter Student Name:");
             string name = Console.ReadLine();
             Console.WriteLine("Enter Student Email:");
             string email = Console.ReadLine();
-            Console.WriteLine("Choose Course ");
+
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(email))
             {
                 Console.WriteLine("Name and Email cannot be empty.");
@@ -34,15 +29,18 @@ namespace Courses_Management_System.Services
         }
         public List<Student> GetAllStudents()
         {
-            return _context.Students.Include(s=> s.Courses).ToList();
+            return _context.Students.
+                Include(s => s.Courses).
+                ThenInclude(t => t.teacher).
+                ToList();
         }
         public Student GetStudentById(int id)
         {
             return _context.
                 Students.
-                Include(s=>s.Courses).
-                ThenInclude(c=>c.teacher).
-                FirstOrDefault(s=>s.ID==id)
+                Include(s => s.Courses).
+                ThenInclude(c => c.teacher).
+                FirstOrDefault(s => s.ID == id)
                 ;
         }
         public void AddStudent(string name, string email)
@@ -70,9 +68,47 @@ namespace Courses_Management_System.Services
                 _context.SaveChanges();
             }
         }
-        public  void EnrollStudentInCourse(int Courseid,int Studentid)
+        public void EnrollStudentInCourse(int Courseid, int Studentid)
         {
-            ررررر
+            var student = _context.Students.Find(Studentid);
+            var course = _context.Courses.Find(Courseid);
+            if (student == null || course == null)
+            {
+                throw new Exception("course or student not found");
+            }
+            student.Courses.Add(course);
+            _context.SaveChanges();
+
+        }
+        public void ViewAllStudents()
+        {
+            var students = _context.Students.
+                Include(s => s.Courses).
+                 ThenInclude(c => c.teacher).
+                 ToList();
+
+
+            Console.WriteLine("\nAll Students :");
+            if (!students.Any())
+            {
+                Console.WriteLine("No students found.");
+                return;
+            }
+            
+            foreach (var s in students)
+            {
+                Console.WriteLine($"    ID: {s.ID}, Name: {s.Name}, Email: {s.Email}");
+                if (s.Courses.Any())
+                {
+                    Console.WriteLine(" Enroll in  :");
+                    foreach (var c in s.Courses)
+                    {
+                        Console.WriteLine($"ID: {c.ID}, Title: {c.Title},Teacher :{c.teacher.Name}");
+
+                    }
+                }
+                else { Console.WriteLine("No enrolled courses"); }
+            }
 
         }
 

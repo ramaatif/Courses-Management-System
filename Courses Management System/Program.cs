@@ -48,7 +48,7 @@ class Program
                             EnrolledStudentsToCourse(StudentService,CourseService);
                             break;
                         case 5:
-                            ViewAllStudents(StudentService);
+                            StudentService.ViewAllStudents();
                             break;
 
                         case 6:
@@ -118,23 +118,5 @@ class Program
 
 
     }
-    public static void ViewAllStudents(StudentService studentService)
-    {
-        var students = studentService.GetAllStudents();
-
-        Console.WriteLine("\nAll Students :");
-        if(!students.Any())
-        {
-            Console.WriteLine("No students found.");
-            return;
-        }
-        
-        foreach (var s  in students)
-        {
-            Console.WriteLine($"ID: {s.ID}, Name: {s.Name}, Email: {s.Email}");
-
-
-        }
-
-    }
+    
 }
